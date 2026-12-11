@@ -10,6 +10,8 @@
 </p>
 <!-- markdownlint-enable MD033 MD041 -->
 
+<p align="center">English | <a href="./README.zh.md">简体中文</a></p>
+
 ## Overview
 
 A CMake template for **WIZnet W55MH32** firmware development on a Cortex-M3 core. The project pairs the vendor Standard Peripheral Library (SPL) with `arm-none-eabi-gcc`, Ninja, and cortex-debug so that a fresh clone can configure, build, flash, and
@@ -38,8 +40,9 @@ Flash and SRAM addresses, sizes, and section layout are defined in `w55mh32x_fla
 | CMake |✅ | 3.25+ | Required for `CMakeUserPresets.json` preset schema v6 |
 | Ninja |✅ | any recent | Used by all presets |
 | Visual Studio Code |  | latest | Workspace ships recommended extensions |
-| pyOCD + WIZ-Link |  | optional | For flashing/debugging (via `.vscode/launch.json`) |
-| `arm-none-eabi-gdb` / `gbd-multiarch1` |  | optional |  For flashing/debugging (via `.vscode/launch.json`) |
+| pyOCD + WIZ-Link |  | optional | For .vscode flashing/debugging via Debug (pyOCD + WIZ-Link)  |
+| `arm-none-eabi-gdb` / `gbd-multiarch1` |  | optional | For .vscode flashing/debugging via Debug (pyOCD + WIZ-Link) |
+|`JLinkCommander` | | optional | For .vscode flashing/debugging via Debug (J-Link) |
 
 Recommended VS Code extensions are pulled in automatically from `.vscode/extensions.json` (Cortex-Debug, CMake Tools, C/C++ IntelliSense, ARM syntax, linker script highlighting).
 
@@ -51,6 +54,7 @@ Recommended VS Code extensions are pulled in automatically from `.vscode/extensi
 | [Ninja](https://ninja-build.org/) | any | build backend |
 | [Arm GNU Toolchain](https://learn.arm.com/install-guides/gcc/arm-gnu/) (`arm-none-eabi`) | any recent | compiler, objcopy, gdb |
 | [pyOCD](https://pyocd.io/) | any recent | flashing / debugging (optional) |
+| [JLink](https://www.segger.com/downloads/jlink/) | any recent | flashing / debugging (optional) |
 
 > WSL/Linux is the recommended environment.
 
@@ -66,7 +70,13 @@ sudo apt install cmake ninja-build gcc-arm-none-eabi gdb-multiarch
 ```powershell
 winget install Kitware.CMake Ninja-build.Ninja
 ```
+
+> winget automatically puts applications to PATH. If other method is used, add PATH to enviroment vairables
+
 Install the Arm GNU Toolchain from the link above and tick *"Add path to environment variable"*.
+
+Install the JLink from the link above and choose **Use Legacy USB Driver** before installing for older SEGGER.
+Also put the JLink PATH to Environment variable.
 
 ## Project Structure
 
@@ -161,6 +171,11 @@ Inside VS Code, hit `Ctrl+Shift+B` to run the default **Build (debug)** task. Ad
 > **Note:** All build presets (`debug` / `release`) live in `CMakeUserPresets.json`. A fresh clone has none, so create it first (see
 > **Local presets** above) — otherwise `Ctrl+Shift+B`, the CMake Tools GUI, and `cmake --preset ...` all fail with a missing-preset error.
 
+To switch the builds on VS code for debugger,
+1) `Ctrl-Shift-P` to select `CMake: Select Configure Preset` (ensure `cmake --preset xx` has been run)
+2) `Ctrl-Shift-P` to select `CMake: Select Build Preset` for the correct .elf
+3) Start Debugger
+
 ## Demo Testing
 
 Every SDK ModuleDemo is a separate CMake target. Configure once with the `demo` preset, then build any target by name:
@@ -170,67 +185,8 @@ cmake --preset demo
 cmake --build --preset demo --target <target>     # e.g. --target GPIO_IOOut
 ```
 
-Output (`.elf`, `.hex`, `.bin`, `.map`) is written to `build/demo/`.
-
-### Peripheral demos
-
-| Group | `--target` values |
-| --- | --- |
-| ADC | `ADC_AnalogWatchdog` `ADC_Double` `ADC_Single` `ADC_VrefintTemper` |
-| BKP | `BKP_BackupData` `BKP_Tamper` |
-| CAN | `CAN_LoopBack` `CAN_Normal` |
-| CRC | `CRC_DifferentCrcMode` |
-| CRYPT | `CRYPT` |
-| DAC | `DAC_OutAudio` `DAC_OutDMASineWave` `DAC_OutNoiseWave` `DAC_OutTriangleWave` |
-| FLASH | `FLASH` |
-| GPIO | `GPIO_IOInput` `GPIO_IOInput_Sram` `GPIO_IOOut` |
-| IAP | `IAP_Bootloader` `APP_Test` |
-| IIC | `IIC_IntTransmit` `IIC_Software` |
-| IIS | `IIS_CS4344` `IIS_Dma` `IIS_Int` |
-| IWDG | `IWDG_Reset` |
-| MCO | `MCO_PllDiv` |
-| MPU | `MPU_Test` |
-| OTP | `OTP_WriteRead` |
-| PWR | `PWR_PVD` `PWR_Standby` `PWR_Stop` |
-| RCC | `RCC_HSIConfig` `RCC_HighFrequencyConfig` |
-| RTC | `RTC_Calendar` `RTC_LSICalib` |
-| SDIO | `SDIO_SDCardFatfs` |
-| SPI | `SPI_DMA` `SPI_Flash` `SPI_MasterSlaveDma` |
-| TIM | `TIM_Basic` `TIM_CalibrationLsi` `TIM_InputCapture` `TIM_OutPwm` `TIM_Tim9` `TIM_Touch` |
-| TRNG | `TRNG_IntTest` `TRNG_PollingTest` |
-| USART | `USART_Asyn` `USART_Irda` `USART_LIN` `USART_Rs485` `USART_SmartCard` |
-| WWDG | `WWDG_Int` `WWDG_Reset` |
-
-### WZTOE (Ethernet) demos
-
-| # | `--target` | | # | `--target` |
-| --- | --- | --- | --- | --- |
-| 01 | `WZTOE_01_Network_Install` | | 19 | `WZTOE_19_FTP_Client` |
-| 02 | `WZTOE_02_DHCP` | | 20 | `WZTOE_20_WOL` |
-| 03 | `WZTOE_03_TCP_Client` | | 21 | `WZTOE_21_PHY_Mode_Config` |
-| 04 | `WZTOE_04_TCP_Server` | | 22 | `WZTOE_22_MQTT_Aliyun` |
-| 05 | `WZTOE_05_UDP` | | 23 | `WZTOE_23_MQTT_S_OneNET` |
-| 06 | `WZTOE_06_UDP_Multicast` | | 24 | `WZTOE_24_TCP_Client_Multi_Socket` |
-| 07 | `WZTOE_07_DNS` | | 25 | `WZTOE_25_TCP_Server_Multi_Socket` |
-| 08 | `WZTOE_08_HTTP_Client` | | 26 | `WZTOE_26_OTA_BOOT` + `WZTOE_26_OTA_APP` ¹ |
-| 09 | `WZTOE_09_HTTP_Server` | | 27 | `WZTOE_27_interrupt` |
-| 10 | `WZTOE_10_SNTP` | | 28 | `WZTOE_28_Ethernet_Rate_Test` |
-| 11 | `WZTOE_11_SMTP` | | 29 | `WZTOE_29_Modbus_TCP_Server` |
-| 12 | `WZTOE_12_NetBIOS` | | 30 | `WZTOE_30_HTTP_Server_NetBIOS` |
-| 13 | `WZTOE_13_UPnP` | | 31 | `WZTOE_31_Factory_Firmware` |
-| 14 | `WZTOE_14_TFTP` | | 32 | `WZTOE_32_TLS` |
-| 15 | `WZTOE_15_SNMP` | | 33 | `WZTOE_33_MQTTS_adafruit_io` |
-| 16 | `WZTOE_16_PING` | | 34 | `WZTOE_34_RTTHREAD_TCP` ² |
-| 17 | `WZTOE_17_ARP` | | 35 | `WZTOE_35_RTTHREAD_UDP` ² |
-| 18 | `WZTOE_18_FTP_Server` | | | |
-
-¹ Bootloader (`0x08000000`) + application (`0x08010000`); flash BOOT first, then upload APP over the network (UDP 1460 / TCP 30000 OTA protocol).<br>
-² Runs on RT-Thread Nano (own startup file and linker script under `test/RTTHREAD/`).
-
-
-You can change network configurations under `CMakeLists.txt` on the root folder
-
-For extra settings configurable in demos, visit [Customizing Demos](./test/ReadMe.md)
+Output goes to `build/demo/`. Full target list, network settings and how to customise a demo:
+see [test/ReadMe.md](./test/ReadMe.md).
 
 ## License
 

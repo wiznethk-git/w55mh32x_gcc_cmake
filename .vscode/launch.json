@@ -41,9 +41,11 @@
             "servertype": "jlink",
             "cwd": "${workspaceFolder}",
             "executable": "${command:cmake.selectLaunchTarget}",
-            "device": "Cortex-M3",
+            "device": "W55MH32", // Ensure in JLinkDevices
             "interface": "swd",
             "runToEntryPoint": "main",
+            "overrideResetCommands":   ["monitor reset", "monitor halt"],
+            "postResetCommands":   ["tbreak main"],
             "svdFile": "${workspaceFolder}/tools/W55MH32.svd",
             "linux": { "gdbPath": "gdb-multiarch" }
         }
