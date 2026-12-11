@@ -1,0 +1,14 @@
+# udev rules for the W55MH32x-EVB onboard DAPLink (USB VID 0x0d28, Arm Mbed / DAPLink).
+# Lets normal users use pyOCD and the serial console without sudo.
+# Install:  sudo cp tools/50-cmsis-dap.rules /etc/udev/rules.d/
+#           sudo udevadm control --reload && sudo udevadm trigger   (then replug)
+# Check the VID of your probe with:  lsusb   ->  "ID 0d28:0204 ..."
+
+# CMSIS-DAP v2 (bulk endpoint, accessed via libusb)
+SUBSYSTEM=="usb",    ATTR{idVendor}=="0d28", MODE="0666", TAG+="uaccess"
+
+# CMSIS-DAP v1 (HID interface, accessed via hidraw)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0d28", MODE="0666", TAG+="uaccess"
+
+# USB-UART bridge (/dev/ttyACM*) - serial console without joining the dialout group
+SUBSYSTEM=="tty",    ATTRS{idVendor}=="0d28", MODE="0666", TAG+="uaccess"

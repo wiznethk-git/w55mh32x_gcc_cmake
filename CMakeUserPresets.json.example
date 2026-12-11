@@ -24,6 +24,11 @@
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
         },
         {
+            "name": "demo",
+            "inherits": "debug",
+            "cacheVariables": { "W55MH32_BUILD_DEMOS": "ON" }
+        },
+        {
             "name": "release",
             "inherits": "base",
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
@@ -31,6 +36,7 @@
     ],
     "buildPresets": [
         { "name": "debug",   "configurePreset": "debug" },
-        { "name": "release", "configurePreset": "release" }
+        { "name": "release", "configurePreset": "release" },
+        { "name": "demo",    "configurePreset": "demo" }
     ]
 }

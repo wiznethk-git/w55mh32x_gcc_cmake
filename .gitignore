@@ -42,6 +42,9 @@ rules.ninja
 
 # Claude Code workspace (user-local)
 .claude/
+.agents/
+CLAUDE.md
+personal/
 
 # Local CMake presets — machine-specific toolchain paths live here so they
 # do not leak into the shared CMakePresets.json.
@@ -73,3 +76,8 @@ Thumbs.db
 Network Trash Folder
 Temporary Items
 nul
+
+
+#Python
+virt/
+venv/

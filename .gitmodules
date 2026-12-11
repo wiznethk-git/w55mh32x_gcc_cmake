@@ -1,0 +1,4 @@
+[submodule "lib/w55mh32-sdk"]
+	path = lib/w55mh32-sdk
+	url = https://github.com/Wiznet/W55MH32-Reference-code.git
+	branch = main

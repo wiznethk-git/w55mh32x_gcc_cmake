@@ -1,88 +1,46 @@
-/**
- ******************************************************************************
- * @file           : main.c
- * @brief          : Firmware entry point for the W55MH32 VS Code template.
- ******************************************************************************
- * @attention
- *
- * Copyright (c) 2026 uoohyo
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- *
- ******************************************************************************
- */
-
-/* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include <stdio.h>
+#include "bsp_rcc.h"
+#include "bsp_uart.h"
+#include "delay.h"
+#include "wizchip_conf.h"   /* getSHAR, wizphy_getphylink, PHY_LINK_ON */
+#include "w55mh32_wztoe.h"  /* wiz_toe_init */
 
-/* Typedef -------------------------------------------------------------------*/
 
-/* Define --------------------------------------------------------------------*/
+/* EVB LED on PB0 (same pin as SDK GPIO_IOOut). PB0 needs no JTAG remap. */
+static void led_init(void)
+{
+    GPIO_InitTypeDef gpio = {0};
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
+    gpio.GPIO_Pin   = GPIO_Pin_0;
+    gpio.GPIO_Mode  = GPIO_Mode_Out_PP;
+    gpio.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_Init(GPIOB, &gpio);
+}
 
-/* Variables -----------------------------------------------------------------*/
-
-/* Function prototypes -------------------------------------------------------*/
-
-/* User code -----------------------------------------------------------------*/
-/**
- * @brief  The application entry point.
- * @retval int
- */
 int main(void)
 {
-    __disable_irq();
-    /* TODO: board / peripheral initialization. */
-    __enable_irq();
+    uint8_t  mac[6];
+    uint32_t count = 0;
+
+    rcc_clk_config();               /* 216 MHz */
+    delay_init();
+    console_usart_init(115200);     /* printf -> USART1 PA9 */
+    led_init();
+
+    printf("\r\n%s GCC template\r\n", _WIZCHIP_ID_);
+    ob_erase_test();                /* TEMP: exercises SetStrt; remove after test */
+
+    wiz_toe_init();                 /* on-chip TCP/IP engine */
+    getSHAR(mac);
+    printf("MAC %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
     while (1)
     {
-        /* TODO: application logic. */
+        GPIO_WriteBit(GPIOB, GPIO_Pin_0, (count & 1) ? Bit_SET : Bit_RESET);
+        printf("tick %lu, link %s\r\n", (unsigned long)count++,
+               wizphy_getphylink() == PHY_LINK_ON ? "UP" : "down");
+        delay_ms(500);
     }
 }
-
-/**
- * @brief  This function is executed in case of error occurrence.
- * @retval None
- */
-void Error_Handler(void)
-{
-    /* Disable interrupts */
-    __disable_irq();
-
-    while (1)
-    {
-        /* Halt for debugger inspection. */
-    }
-}
-
-#ifdef USE_FULL_ASSERT
-/**
- * @brief  Reports the name of the source file and the source line number
- *         where the assert_param error has occurred.
- * @param  file: pointer to the source file name
- * @param  line: assert_param error line source number
- * @retval None
- */
-void assert_failed(uint8_t *file, uint32_t line)
-{
-    (void)file;
-    (void)line;
-    /* User can route this to a UART logger. */
-}
-#endif

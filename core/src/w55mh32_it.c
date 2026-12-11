@@ -416,15 +416,9 @@ void TIM2_IRQHandler(void)
 
 }
 
-/**
-  * @brief This function handles TIM3 global interrupt.
-  * @param  None
-  * @retval None
-  */
-void TIM3_IRQHandler(void)
-{
-
-}
+/* TIM3_IRQHandler is implemented in core/bsp/bsp_tim.c (1 ms tick that drives
+ * the DHCP and HTTP server timeouts). It was removed here because two
+ * non-weak definitions of the same handler fail to link. */
 
 /**
   * @brief This function handles TIM4 global interrupt.

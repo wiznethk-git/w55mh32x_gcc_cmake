@@ -5,7 +5,7 @@ add_library(w55mh32x_hal INTERFACE)
 
 target_sources(w55mh32x_hal INTERFACE
     # CMSIS / system — vendor copy kept under drivers/, link target lives in core/.
-    ${CMAKE_SOURCE_DIR}/core/src/system_w55mh32.c
+    # ${CMAKE_SOURCE_DIR}/core/src/system_w55mh32.c
 
     # core_cm3.c (V1.30, 2009) is intentionally NOT listed. The header
     # drivers/CMSIS/Device/WIZnet/W55MH32X/inc/core_cm3.h is V3.20
@@ -18,37 +18,39 @@ target_sources(w55mh32x_hal INTERFACE
     # is removed. See design doc §11 and task #13.
 
     # SPL — always-on core peripherals
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/misc.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_rcc.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_gpio.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/misc.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_rcc.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_gpio.c
 
     # SPL — optional peripherals
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_adc.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_bkp.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_can.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_crc.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_dac.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_dbgmcu.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_dma.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_exti.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_flash.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_i2c.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_iwdg.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_otp.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_pwr.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_rtc.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_sdio.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_spi.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_tim.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_trng.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_usart.c
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_wwdg.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_adc.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_bkp.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_can.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_crc.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_dac.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_dbgmcu.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_dma.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_exti.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_flash.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_i2c.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_iwdg.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_otp.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_pwr.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_rtc.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_sdio.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_spi.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_tim.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_trng.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_usart.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_wwdg.c
 )
 
 target_include_directories(w55mh32x_hal INTERFACE
-    ${CMAKE_SOURCE_DIR}/core/inc
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/inc
-    ${CMAKE_SOURCE_DIR}/drivers/CMSIS/Device/WIZnet/W55MH32X/inc
+    # ${CMAKE_SOURCE_DIR}/core/inc
+    ${WIZ_SDK}/Libraries/W55MH32Lib/inc
+    ${WIZ_SDK}/Libraries/W55MH32Lib/lib # wiz.h
+    ${WIZ_SDK}/Libraries/CORE           # core_cm3.h
+    ${WIZ_SDK}/Libraries/CMSIS/Include  # core_cmFunc.h, core_cmInstr.h
 )
 
 # USE_STDPERIPH_DRIVER  — required for w55mh32.h to pull in w55mh32_conf.h.
@@ -57,6 +59,7 @@ target_include_directories(w55mh32x_hal INTERFACE
 target_compile_definitions(w55mh32x_hal INTERFACE
     USE_STDPERIPH_DRIVER
     W55MH32
+    W55MH32_XL
 )
 
 # Vendor-owned SPL driver triggers -Wparentheses on line 597
@@ -68,7 +71,7 @@ target_compile_definitions(w55mh32x_hal INTERFACE
 # scoped-source-properties semantics); without it the option would only
 # apply in this subdirectory and the warning would persist.
 set_source_files_properties(
-    ${CMAKE_SOURCE_DIR}/drivers/W55MH32X_Driver/src/w55mh32_gpio.c
+    ${WIZ_SDK}/Libraries/W55MH32Lib/src/w55mh32_gpio.c
     DIRECTORY ${CMAKE_SOURCE_DIR}
     PROPERTIES COMPILE_OPTIONS "-Wno-parentheses"
 )

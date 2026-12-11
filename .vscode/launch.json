@@ -3,38 +3,49 @@
     "configurations": [
         {
             "name": "Debug (pyOCD + WIZ-Link)",
-            "preLaunchTask": "Clean and Build (debug)",
             "cwd": "${workspaceFolder}",
             "type": "cortex-debug",
-            "executable": "${command:cmake.launchTargetPath}",
             "request": "launch",
             "servertype": "pyocd",
-            "svdFile": "${workspaceFolder}/drivers/CMSIS/Device/WIZnet/W55MH32X/svd/W55MH32.svd",
+            "executable":"${command:cmake.selectLaunchTarget}",
+            "svdFile": "${workspaceFolder}/tools/W55MH32.svd",
             "showDevDebugOutput": "none",
+            "overrideResetCommands":   ["monitor reset halt"],
+            "overrideRestartCommands": ["monitor reset halt"],
+            "postResetCommands":   ["tbreak main"],
+            "postRestartCommands": ["tbreak main"],
             "runToEntryPoint": "main",
             "serverArgs": [
                 "--target", "w55mh32l",
-                "--pack", "${workspaceFolder}/drivers/CMSIS/Device/WIZnet/W55MH32X/pack/WIZnet.W55MH32_DFP.1.0.0.pack",
-                "-c", "echo GDB server started on port 50000"
+                "--pack", "${workspaceFolder}/tools/WIZnet.W55MH32_DFP.1.0.0.pack",
+                "-f", "4m",
             ],
-            "liveWatch": { "enabled": true, "samplesPerSecond": 4 }
+
+            // cortex-debug and pyOCD 0.47.0 string conflicts.
+            "overrideGDBServerStartedRegex": "GDB server started (at|on) port|Listening (on|to) port",
+
+            "linux": {
+                "gdbPath": "gdb-multiarch", // Preferred
+                "serverpath": "${workspaceFolder}/tools/virt/bin/pyocd"
+            },
+            "windows": {
+                // Cortex-Debug should choose arm-none-eabi-gdb.exe from Windows PATH automatically
+                "serverpath": "${workspaceFolder}/tools/virt/Scripts/pyocd.exe"
+            },
+            // "liveWatch": { "enabled": true, "samplesPerSecond": 4 }, // Fails for pyOCD
         },
         {
             "name": "Debug (J-Link)",
-            "preLaunchTask": "Clean and Build (debug)",
-            "cwd": "${workspaceFolder}",
             "type": "cortex-debug",
-            "executable": "${command:cmake.launchTargetPath}",
             "request": "launch",
             "servertype": "jlink",
-            "device": "W55MH32X",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.selectLaunchTarget}",
+            "device": "Cortex-M3",
             "interface": "swd",
-            "serialNumber": "",
             "runToEntryPoint": "main",
-            "showDevDebugOutput": "none",
-            "serverArgs": ["-m", "0"],
-            "svdFile": "${workspaceFolder}/drivers/CMSIS/Device/WIZnet/W55MH32X/svd/W55MH32.svd",
-            "liveWatch": { "enabled": true, "samplesPerSecond": 4 }
+            "svdFile": "${workspaceFolder}/tools/W55MH32.svd",
+            "linux": { "gdbPath": "gdb-multiarch" }
         }
-    ]
+    ],
 }

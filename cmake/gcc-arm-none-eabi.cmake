@@ -44,5 +44,5 @@ set(CMAKE_C_FLAGS_DEBUG_INIT       "-Og -g3 -gdwarf-2")
 set(CMAKE_CXX_FLAGS_DEBUG_INIT     "-Og -g3 -gdwarf-2")
 set(CMAKE_ASM_FLAGS_DEBUG_INIT     "-g3 -gdwarf-2")
 
-set(CMAKE_C_FLAGS_RELEASE_INIT     "-Os -g")
-set(CMAKE_CXX_FLAGS_RELEASE_INIT   "-Os -g")
+set(CMAKE_C_FLAGS_RELEASE_INIT     "-Os -g -DNDEBUG")
+set(CMAKE_CXX_FLAGS_RELEASE_INIT   "-Os -g -DNDEBUG")
