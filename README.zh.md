@@ -106,29 +106,34 @@ winget install Kitware.CMake Ninja-build.Ninja
 
 ```bash
 # 1. 克隆
-git clone https://github.com/wiznethk-git/w55mh32x_vscode_basic.git
-cd w55mh32x_vscode_basic
+git clone https://gitee.com/wiznet-hk/w55mh32x_gcc_cmake.git
+cd w55mh32x_gcc_cmake
 
-# 2. 创建本地预设（必需 —— 见下文“本地预设”）
+# 2. 获取 SDK 子模块
+# !! 编辑 .gitmodules：url = https://gitee.com/wiznet-hk/W55MH32-Reference-code.git !!
+git submodule sync --recursive
+git submodule update --init --recursive
+
+# 3. 创建本地预设（必需 —— 见下文“本地预设”）
 cp CMakeUserPresets.json.example CMakeUserPresets.json
 #    然后修改 ARM_TOOLCHAIN_DIR，并删除所有 // 注释行
 
-# 3. 配置（Debug）
+# 4. 配置（Debug）
 cmake --preset debug
 
-# 4. 编译
+# 5. 编译
 cmake --build --preset debug
 
 # 附加：编译示例程序
 cmake --preset demo
 cmake --build --preset demo --target DAC_OutAudio
 
-# 5. 输出文件
+# 6. 输出文件
 #    build/debug/w55mh32x_vscode_basic.elf
 #    build/debug/w55mh32x_vscode_basic.hex
 #    build/debug/w55mh32x_vscode_basic.bin
 
-# 6. 烧录
+# 7. 烧录
 # 以下任选一种方式：
 #    1：将 .hex 文件直接拖放到 DAPLink 磁盘
 #    2：使用 tools 中的 pyOCD

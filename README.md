@@ -41,7 +41,7 @@ Flash and SRAM addresses, sizes, and section layout are defined in `w55mh32x_fla
 | Ninja |✅ | any recent | Used by all presets |
 | Visual Studio Code |  | latest | Workspace ships recommended extensions |
 | pyOCD + WIZ-Link |  | optional | For .vscode flashing/debugging via Debug (pyOCD + WIZ-Link)  |
-| `arm-none-eabi-gdb` / `gbd-multiarch1` |  | optional | For .vscode flashing/debugging via Debug (pyOCD + WIZ-Link) |
+| `arm-none-eabi-gdb` / `gbd-multiarch` |  | optional | For .vscode flashing/debugging via Debug (pyOCD + WIZ-Link) |
 |`JLinkCommander` | | optional | For .vscode flashing/debugging via Debug (J-Link) |
 
 Recommended VS Code extensions are pulled in automatically from `.vscode/extensions.json` (Cortex-Debug, CMake Tools, C/C++ IntelliSense, ARM syntax, linker script highlighting).
@@ -115,28 +115,31 @@ Also put the JLink PATH to Environment variable.
 ```bash
 # 1. Clone
 git clone https://github.com/wiznethk-git/w55mh32x_vscode_basic.git
-cd w55mh32x_vscode_basic
+cd w55mh32x_gcc_cmake
 
-# 2. Create your local presets (REQUIRED — see "Local presets" below)
+# 2. Fetch SDK submodule
+git submodule update --init --recursive
+
+# 3. Create your local presets (REQUIRED — see "Local presets" below)
 cp CMakeUserPresets.json.example CMakeUserPresets.json
 #    then edit ARM_TOOLCHAIN_DIR and strip the // comment lines
 
-# 3. Configure (Debug)
+# 4. Configure (Debug)
 cmake --preset debug
 
-# 4. Build
+# 5. Build
 cmake --build --preset debug
 
 # Extra, to build demo
 cmake --preset demo
 cmake --build --preset demo --target DAC_OutAudio
 
-# 5. Output
+# 6. Output
 #    build/debug/w55mh32x_vscode_basic.elf
 #    build/debug/w55mh32x_vscode_basic.hex
 #    build/debug/w55mh32x_vscode_basic.bin
 
-# 6. Flash
+# 7. Flash
 # To flash, either
 #    1: Directly pull .hex to DAPLink, or
 #    2: run pyOCD in tools, or

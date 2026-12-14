@@ -2,12 +2,12 @@
 
 This folder allows you to flash hex files generated to the *W55MH32L/Q* board using **Python Lib `pyocd`** or **JLinkExe**.
 
-## pyoCD
+## pyOCD
 Prerequisites:
 - Python
 - [pyocd](https://pyocd.io/docs/installing.html)
 
-Installtions:
+Installations:
 
 1. Create venv and install required libraries.
 ```bash
@@ -30,7 +30,7 @@ sudo udevadm trigger
 >   *"No available debug probes are connected"* (or`LIBUSB_ERROR_ACCESS`) but `sudo pyocd list` finds the probe,
 > your probe uses a  different vendor ID. Find it with:
 > ```bash
-> sudo apt update && sudo apt install usbutil
+> sudo apt update && sudo apt install usbutils
 > lsusb
 > # e.g.  ID 0d28:0204 NXP ARM mbed   ->  VID = 0d28
 > ```

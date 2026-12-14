@@ -30,7 +30,7 @@ sudo udevadm trigger
 >   *"No available debug probes are connected"*（或 `LIBUSB_ERROR_ACCESS`），但 `sudo pyocd list` 能找到调试器，
 > 说明你的调试器使用的是其他厂商 ID。可通过以下方式查找：
 > ```bash
-> sudo apt update && sudo apt install usbutil
+> sudo apt update && sudo apt install usbutils
 > lsusb
 > # 例如  ID 0d28:0204 NXP ARM mbed   ->  VID = 0d28
 > ```
